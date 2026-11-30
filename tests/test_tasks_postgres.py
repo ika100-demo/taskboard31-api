@@ -37,15 +37,16 @@ def test_tasks_survive_restart(  # AC-002.1
 ) -> None:
     dsn = _seam(request, "pg_dsn")
     created = []
-    for title, due in [("First", "2026-01-01"), ("Second", None), ("Third", "2027-05-06")]:
-        r = client.post("/tasks", json={"title": title, "due_date": due})
+    for i in range(12):
+        due = f"2026-01-{i + 1:02d}" if i % 2 == 0 else None
+        r = client.post("/tasks", json={"title": f"Task {i:02d}", "due_date": due})
         assert r.status_code == 201
         created.append(r.json())
     _restart(dsn)
     r = client.get("/tasks")
     assert r.status_code == 200
     assert r.json() == created
-    assert [t["title"] for t in r.json()] == ["First", "Second", "Third"]
+    assert [t["title"] for t in r.json()] == [f"Task {i:02d}" for i in range(12)]
     # a second restart keeps them as well, and new tasks go after the old ones
     _restart(dsn)
     new = client.post("/tasks", json={"title": "Fourth"}).json()
@@ -58,6 +59,9 @@ def test_empty_database_creates_table_and_is_ready(  # AC-002.2
     dsn = _seam(request, "pg_dsn")
     import psycopg
 
+    with psycopg.connect(dsn) as conn:
+        before = conn.execute("SELECT to_regclass('public.tasks') IS NULL").fetchone()
+    assert before is not None and before[0] is True  # empty database
     _restart(dsn)
     assert client.get("/ready").status_code == 200
     r = client.get("/tasks")
@@ -72,10 +76,19 @@ def test_empty_database_tasks_before_ready(  # AC-002.2
     client: TestClient, request: pytest.FixtureRequest
 ) -> None:
     """The table is also created when the first call is GET /tasks."""
-    _restart(_seam(request, "pg_dsn"))
+    dsn = _seam(request, "pg_dsn")
+    import psycopg
+
+    with psycopg.connect(dsn) as conn:
+        before = conn.execute("SELECT to_regclass('public.tasks') IS NULL").fetchone()
+    assert before is not None and before[0] is True  # empty database
+    _restart(dsn)
     r = client.get("/tasks")
     assert r.status_code == 200
     assert r.json() == []
+    with psycopg.connect(dsn) as conn:
+        after = conn.execute("SELECT to_regclass('public.tasks')").fetchone()
+    assert after is not None and after[0] is not None
     assert client.get("/ready").status_code == 200
 
 
