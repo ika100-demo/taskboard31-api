@@ -7,11 +7,13 @@ import tempfile
 from collections.abc import Iterator
 from typing import Any
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from pytest_postgresql import factories
 
 from taskboard31_api.main import app
+from taskboard31_api.tasks.store import TaskStore
 
 _PG_CTL = shutil.which("pg_ctl")
 
@@ -35,6 +37,21 @@ def pg_dsn(request: pytest.FixtureRequest) -> str:
         pytest.fail("pg_ctl not found on PATH: add the devbox package postgresql@16")
     proc: Any = request.getfixturevalue("pg_proc")
     return f"postgresql://{proc.user}@{proc.host}:{proc.port}/postgres"
+
+
+@pytest.fixture(autouse=True)
+def task_db(request: pytest.FixtureRequest) -> Iterator[None]:
+    """An empty database and a fresh store per test; the cluster is up at teardown."""
+    dsn: str = request.getfixturevalue("pg_dsn")
+    proc: Any = request.getfixturevalue("pg_proc")
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        conn.execute("DROP TABLE IF EXISTS tasks")
+    app.state.task_store = TaskStore(dsn)
+    try:
+        yield
+    finally:
+        if not proc.running():
+            proc.start()
 
 
 class PgOutage:

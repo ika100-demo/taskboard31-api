@@ -1,7 +1,15 @@
-"""Task models, in-memory store and router."""
+"""Task models, Postgres-backed store and router."""
 
+from .db import StorageUnavailable
 from .models import Task, TaskCreate
 from .router import router
-from .store import TaskStore
+from .store import TaskStore, build_task_store
 
-__all__ = ["Task", "TaskCreate", "TaskStore", "router"]
+__all__ = [
+    "StorageUnavailable",
+    "Task",
+    "TaskCreate",
+    "TaskStore",
+    "build_task_store",
+    "router",
+]

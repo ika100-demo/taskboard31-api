@@ -13,7 +13,7 @@ Configuration is read exclusively from environment variables. Defaults below are
 
 | Variable | Default | Description |
 |---|---|---|
-| `DATABASE_URL` | _(unset — libpq uses the `PG*` variables)_ | Postgres connection URI, e.g. `postgresql://user:pass@host:5432/tasks`. A `postgresql+<driver>://` scheme is normalized to `postgresql://`. Blank counts as unset. |
+| `DATABASE_URL` | _(unset — libpq uses the `PG*` variables)_ | Postgres connection URI, e.g. `postgresql://host:5432/tasks`. A `postgresql+<driver>://` scheme is normalized to `postgresql://`. Blank counts as unset. |
 | `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` | libpq defaults | Standard libpq variables, used when `DATABASE_URL` is unset. Connections time out after 5 s (2 s for `/ready`). |
 
 ## Observability
