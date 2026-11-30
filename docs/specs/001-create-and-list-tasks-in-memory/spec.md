@@ -26,7 +26,7 @@ As a taskboard user, I want to list all tasks, so that I can see what is on the 
 - **AC-001.4** Given a running service, when a client sends `POST /tasks` whose `due_date` is present but not a calendar date in the form `YYYY-MM-DD` (for example `"tomorrow"`, `"2026-02-30"` or `"2026-12-24T10:00:00Z"`), then the response is `422` with a JSON error naming the field `due_date`, and no task is created.
 - **AC-001.5** Given tasks created in the order A, B, C, when a client sends `GET /tasks`, then the response is `200` with a JSON array holding A, B and C in that order, each with the same `id`, `title` and `due_date` the create response returned.
 - **AC-001.6** Given a service on which no task was created, when a client sends `GET /tasks`, then the response is `200` with an array that contains no tasks; on a shared deployed instance the response is `200` with a JSON array. (smoke)
-- **AC-001.7** Given a service holding tasks, when the service restarts, then `GET /tasks` returns `200` with an empty array, because tasks are kept in memory only.
+- ~~**AC-001.7**~~ superseded by AC-002.1 on 2026-11-30: Given a service holding tasks, when the service restarts, then `GET /tasks` returns `200` with an empty array, because tasks are kept in memory only.
 - **AC-001.8** Given two tasks created with the same title, when a client lists tasks, then both appear, each with its own distinct `id`.
 
 ## Non-goals
@@ -64,3 +64,4 @@ As a taskboard user, I want to list all tasks, so that I can see what is on the 
 - 2026-11-30 approved
 - 2026-11-30 building
 - 2026-11-30 done
+- 2026-11-30 AC-001.7 superseded by AC-002.1
