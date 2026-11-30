@@ -103,7 +103,7 @@ def test_list_empty_when_nothing_created(fresh: TestClient) -> None:  # AC-001.6
     assert r.json() == []
 
 
-# AC-001.7 (restart loses tasks) is replaced by AC-002.1, see
+# AC-001.7 (restart loses tasks) is replaced by the restart test, see
 # tests/test_tasks_postgres.py.
 
 
