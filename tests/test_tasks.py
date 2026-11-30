@@ -2,22 +2,25 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-
 import pytest
 from fastapi.testclient import TestClient
 
-from taskboard31_api.main import app
+# Every test starts with an empty database: the autouse ``task_db`` fixture
+# (spec 002, tests/conftest.py) drops the tasks table. ``fresh`` is the shared
+# ``client`` fixture under the name spec 001 used.
 
 
 @pytest.fixture()
-def fresh(client: TestClient) -> Iterator[TestClient]:
-    """A client whose service holds no tasks."""
-    from taskboard31_api.tasks.store import TaskStore
+def fresh(client: TestClient, request: pytest.FixtureRequest) -> TestClient:
+    """The client of a service that holds no tasks (isolated by ``task_db``)."""
+    if "task_db" not in request.fixturenames:
+        # Until the Postgres seam exists (plan t1/t2) the old in-memory store
+        # needs an explicit reset; with ``task_db`` this branch never runs.
+        from taskboard31_api.main import app
+        from taskboard31_api.tasks.store import TaskStore
 
-    app.state.task_store = TaskStore()
-    yield client
-    app.state.task_store = TaskStore()
+        app.state.task_store = TaskStore()  # type: ignore[call-arg]
+    return client
 
 
 def _error_fields(response) -> list[str]:  # type: ignore[no-untyped-def]
@@ -100,15 +103,8 @@ def test_list_empty_when_nothing_created(fresh: TestClient) -> None:  # AC-001.6
     assert r.json() == []
 
 
-def test_restart_loses_tasks(fresh: TestClient) -> None:  # AC-001.7
-    from taskboard31_api.tasks.store import TaskStore
-
-    assert fresh.post("/tasks", json={"title": "Before restart"}).status_code == 201
-    assert len(fresh.get("/tasks").json()) == 1
-    app.state.task_store = TaskStore()
-    r = fresh.get("/tasks")
-    assert r.status_code == 200
-    assert r.json() == []
+# AC-001.7 (restart loses tasks) is replaced by AC-002.1, see
+# tests/test_tasks_postgres.py.
 
 
 def test_same_title_tasks_have_distinct_ids(fresh: TestClient) -> None:  # AC-001.8
