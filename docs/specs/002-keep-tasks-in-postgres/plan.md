@@ -10,12 +10,14 @@ tasks:
     covers: [AC-002.3, AC-002.5]
     parallel_safe: true
     depends_on: []
+    done: true
   - id: t3
     title: Reject titles Postgres cannot store (NUL, lone surrogates)
     files: [src/taskboard31_api/tasks/models.py, tests/test_task_models.py]
     covers: [AC-002.1]
     parallel_safe: true
     depends_on: []
+    done: true
   - id: t2
     title: Back TaskStore with Postgres and wire it into the app, router and /ready
     files: [src/taskboard31_api/tasks/store.py, src/taskboard31_api/tasks/router.py, src/taskboard31_api/tasks/__init__.py, src/taskboard31_api/main.py, tests/conftest.py, tests/test_task_store.py]
