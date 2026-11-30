@@ -9,6 +9,13 @@ Configuration is read exclusively from environment variables. Defaults below are
 | `PORT` | `8080` | HTTP port the service listens on. |
 | `LOG_LEVEL` | `INFO` | Logging level. One of `DEBUG`, `INFO`, `WARNING`, `ERROR`. |
 
+## Database
+
+| Variable | Default | Description |
+|---|---|---|
+| `DATABASE_URL` | _(unset — libpq uses the `PG*` variables)_ | Postgres connection URI, e.g. `postgresql://host:5432/tasks`. A `postgresql+<driver>://` scheme is normalized to `postgresql://`. Blank counts as unset. |
+| `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` | libpq defaults | Standard libpq variables, used when `DATABASE_URL` is unset. Connections time out after 5 s (2 s for `/ready`). |
+
 ## Observability
 
 | Variable | Default | Description |

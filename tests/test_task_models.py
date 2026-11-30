@@ -52,6 +52,19 @@ def test_title_max_length_accepted() -> None:
     assert len(TaskCreate(title="x" * 200).title) == 200
 
 
+@pytest.mark.parametrize("title", ["a\x00b", "a\ud800b", "\udfff"])
+def test_title_unstorable_rejected(title: str) -> None:
+    with pytest.raises(ValidationError) as info:
+        TaskCreate(title=title)
+    errors = info.value.errors()
+    assert [(e["loc"], e["type"]) for e in errors] == [(("title",), "value_error")]
+
+
+@pytest.mark.parametrize("title", ["party \U0001f389", "日本語", "日" * 200])
+def test_title_non_ascii_accepted(title: str) -> None:
+    assert TaskCreate(title=title).title == title
+
+
 def test_due_date_optional() -> None:
     assert TaskCreate(title="a").due_date is None
     assert TaskCreate(title="a", due_date=None).due_date is None

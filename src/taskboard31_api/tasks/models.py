@@ -22,6 +22,21 @@ class TaskCreate(BaseModel):
             raise ValueError("title must contain a non-whitespace character")
         return value
 
+    @field_validator("title", mode="before")
+    @classmethod
+    def _title_storable(cls, value: Any) -> Any:
+        # Runs before the core string check, which would report a lone
+        # surrogate as string_unicode instead of value_error.
+        if not isinstance(value, str):
+            return value
+        if "\x00" in value:
+            raise ValueError("title must not contain a NUL character")
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise ValueError("title must be valid Unicode text") from exc
+        return value
+
     @field_validator("due_date", mode="before")
     @classmethod
     def _due_date_valid(cls, value: Any) -> Any:
